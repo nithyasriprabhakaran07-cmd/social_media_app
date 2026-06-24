@@ -144,6 +144,12 @@
         border-radius:8px;
         margin-top:8px;
     }
+.avatar{
+    width:45px;
+    height:45px;
+    border-radius:50%;
+    object-fit:cover;
+}
 
     </style>
 </head>
@@ -282,6 +288,8 @@
 </div>
 
 {% endfor %}
-
+<a href="{% url 'home' %}" class="btn">
+    ⬅ Back to Home
+</a>
 </body>
 </html>
