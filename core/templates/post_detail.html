@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Post Details | VibeNet</title>
+
+    <style>
+        body{
+            font-family:Segoe UI,sans-serif;
+            background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);
+            color:white;
+            margin:0;
+            padding:20px;
+        }
+
+        .container{
+            max-width:700px;
+            margin:auto;
+        }
+
+        .card{
+            background:rgba(255,255,255,0.1);
+            padding:20px;
+            border-radius:20px;
+            backdrop-filter:blur(10px);
+        }
+
+        img{
+            width:100%;
+            border-radius:15px;
+            margin-top:10px;
+        }
+
+        .comment{
+            background:rgba(255,255,255,0.08);
+            padding:10px;
+            border-radius:10px;
+            margin-top:10px;
+        }
+
+        input{
+            width:100%;
+            padding:10px;
+            border:none;
+            border-radius:10px;
+            margin-top:15px;
+        }
+
+        button{
+            margin-top:10px;
+            padding:10px 20px;
+            background:#764ba2;
+            color:white;
+            border:none;
+            border-radius:10px;
+            cursor:pointer;
+        }
+
+        a{
+            color:white;
+            text-decoration:none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <a href="/home/">⬅ Back to Home</a>
+
+    <div class="card">
+
+        <h2>{{ post.user.username }}</h2>
+
+        <p>{{ post.content }}</p>
+
+        {% if post.image %}
+            <img src="{{ post.image.url }}">
+        {% endif %}
+
+        <hr>
+
+        <h3>Comments ({{ post.comment_set.count }})</h3>
+
+        {% for comment in comments %}
+            <div class="comment">
+                <b>{{ comment.user.username }}</b><br>
+                {{ comment.text }}
+            </div>
+        {% empty %}
+            <p>No comments yet.</p>
+        {% endfor %}
+
+        <form method="POST" action="/comment/{{ post.id }}/">
+            {% csrf_token %}
+            <input
+                type="text"
+                name="text"
+                placeholder="Write a comment..."
+                required
+            >
+
+            <button type="submit">
+                Comment
+            </button>
+        </form>
+
+    </div>
+
+</div>
+
+</body>
+</html>

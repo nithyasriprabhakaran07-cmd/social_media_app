@@ -1,0 +1,309 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>VibeNet</title>
+
+<style>
+.search-container{
+    text-align:center;
+    margin:20px;
+}
+
+.search-box{
+    width:350px;
+    padding:12px;
+    border:none;
+    border-radius:25px;
+    font-size:16px;
+    outline:none;
+}
+
+.search-container button{
+    padding:12px 20px;
+    border:none;
+    border-radius:25px;
+    background:#764ba2;
+    color:white;
+    cursor:pointer;
+}
+
+body{
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:linear-gradient(
+        135deg,
+        #1b1b2f,
+        #162447,
+        #533483
+    );
+    min-height:100vh;
+}
+.navbar{
+    background:white;
+    padding:15px;
+    text-align:center;
+    font-size:28px;
+    font-weight:bold;
+    color:#764ba2;
+    box-shadow:0 2px 10px rgba(0,0,0,0.1);
+}
+
+.container{
+    display:flex;
+    padding:20px;
+    gap:20px;
+}
+
+.sidebar{
+    width:220px;
+    background:white;
+    padding:20px;
+    border-radius:15px;
+    height:fit-content;
+    background:rgba(255,255,255,0.97);
+    backdrop-filter:blur(10px);
+}
+
+.feed{
+    flex:1;
+    max-width:700px;
+    margin:auto;
+}
+
+.profile-pic{
+    width:100px;
+    height:100px;
+    border-radius:50%;
+    background:#ddd;
+    margin:auto;
+}
+
+.post{
+    background:white;
+    padding:20px;
+    border-radius:20px;
+    margin-bottom:25px;
+    box-shadow:0 4px 10px rgba(0,0,0,0.15);
+    background:rgba(255,255,255,0.97);
+    backdrop-filter:blur(10px);
+}
+
+.post-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:10px;
+}
+
+.post-header h3{
+    margin:0;
+}
+
+.post img{
+    width:100%;
+    max-width:500px;
+    height:300px;
+    object-fit:cover;
+    border-radius:15px;
+    display:block;
+    margin:15px auto;
+}
+
+.follow-btn{
+    background:#764ba2;
+    color:white;
+    border:none;
+    padding:8px 16px;
+    border-radius:20px;
+    cursor:pointer;
+}
+
+input[type=text]{
+    width:100%;
+    padding:10px;
+    margin-bottom:10px;
+    box-sizing:border-box;
+}
+
+button{
+    padding:10px 15px;
+    background:#764ba2;
+    color:white;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+.comment-box{
+    margin-top:15px;
+}
+
+a{
+    text-decoration:none;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="navbar">
+    VibeNet
+</div>
+<div class="search-container">
+
+    <form method="GET" action="/home/">
+
+        <input
+            type="text"
+            name="q"
+            placeholder="🔍 Search users..."
+            class="search-box"
+            value="{{ request.GET.q }}"
+        >
+
+        <button type="submit">
+            Search
+        </button>
+
+    </form>
+{% if users %}
+
+<div class="post">
+
+    <h3>Search Results</h3>
+
+    {% for user in users %}
+
+        <p>
+            <a href="/profile/{{ user.id }}/">
+                {{ user.username }}
+            </a>
+        </p>
+
+    {% endfor %}
+
+</div>
+
+{% endif %}
+</div>
+
+<div class="container">
+
+    <div class="sidebar">
+
+<img src="{{ request.user.profile.profile_image.url }}" class="profile-pic">
+        <h3 style="text-align:center;">
+            {{ request.user.username }}
+        </h3>
+
+        <center>
+
+            <a href="/profile/{{ request.user.id }}/">
+                <button>My Profile</button>
+            </a>
+
+            <br><br>
+
+            <a href="/logout/">
+                <button>Logout</button>
+            </a>
+
+        </center>
+
+    </div>
+
+    <div class="feed">
+
+        {% for post in posts %}
+
+        <div class="post">
+
+            <div class="post-header">
+
+                <h3>
+                    <a href="/profile/{{ post.user.id }}/">
+                        {{ post.user.username }}
+                    </a>
+                </h3>
+
+                {% if request.user != post.user %}
+                <a href="/follow/{{ post.user.id }}/">
+                    <button class="follow-btn">
+                        Follow
+                    </button>
+                </a>
+                {% endif %}
+
+            </div>
+
+            <p>{{ post.content }}</p>
+
+{% if post.image %}
+    <img src="{{ post.image.url }}">
+{% endif %}
+
+{% if post.song %}
+
+    <p>🎵 {{ post.song.title }}</p>
+
+    <audio controls>
+        <source src="{{ post.song.audio.url }}" type="audio/mpeg">
+        Your browser does not support audio.
+    </audio>
+
+{% endif %}
+
+<br><br>
+
+
+            <a href="/like/{{ post.id }}/">
+                ❤️ Like ({{ post.like_set.count }})
+            </a>
+
+            <div class="comment-box">
+
+                <form method="POST" action="/comment/{{ post.id }}/">
+                    {% csrf_token %}
+
+                    <input
+                        type="text"
+                        name="text"
+                        placeholder="Write a comment..."
+                    >
+
+                    <button type="submit">
+                        Comment
+                    </button>
+
+                </form>
+
+               {% for comment in post.comment_set.all %}
+    <div class="comment">
+        <b>{{ comment.user.username }}</b> :
+        {{ comment.text }}
+    </div>
+{% empty %}
+    <p>No comments yet.</p>
+{% endfor %}
+            </div>
+
+        </div>
+
+        {% empty %}
+
+        <div class="post">
+            <h3>No Posts Yet</h3>
+            <p>Create posts from Admin.</p>
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+</body>
+</html>
+  

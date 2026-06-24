@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Create Post | VibeNet</title>
+
+    <style>
+        body{
+            font-family:Segoe UI,sans-serif;
+            background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);
+            color:white;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            min-height:100vh;
+        }
+
+        .box{
+            width:500px;
+            background:rgba(255,255,255,0.1);
+            padding:30px;
+            border-radius:20px;
+            backdrop-filter:blur(10px);
+        }
+
+        textarea, input, select{
+            width:100%;
+            padding:10px;
+            margin-top:10px;
+            border:none;
+            border-radius:10px;
+        }
+
+        button{
+            margin-top:15px;
+            width:100%;
+            padding:12px;
+            background:#764ba2;
+            color:white;
+            border:none;
+            border-radius:10px;
+            cursor:pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="box">
+
+    <h2>Create New Post</h2>
+
+    <!-- ✅ ALL INPUTS MUST BE INSIDE FORM -->
+    <form method="POST" enctype="multipart/form-data">
+
+        {% csrf_token %}
+
+        <textarea
+            name="content"
+            rows="5"
+            placeholder="What's on your mind?"
+        ></textarea>
+
+        <input type="file" name="image">
+
+        <!-- 🎵 SONG SELECT FIXED -->
+        <select name="song">
+            <option value="">Choose Music</option>
+
+            {% for song in songs %}
+                <option value="{{ song.id }}">
+                    {{ song.title }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <button type="submit">
+            Post
+        </button>
+
+    </form>
+
+</div>
+
+</body>
+</html>
